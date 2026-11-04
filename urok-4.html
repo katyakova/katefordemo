@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Урок с Лерой №4 · Контрольная</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Caveat:wght@600;700&family=Golos+Text:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a dotted whiteboard; a sticky timeline on top, then one labelled frame per 10-minute block,
+   each frame split into three zones: words, grammar, speaking */
+:root{
+  --board:#ECEFF3; --dot:#C5CBD6; --frame:#FFFFFF; --ink:#1C2130; --muted:#5E6577; --line:#D8DCE4;
+  --accent:#0C8466; --accent-ink:#FFFFFF; --accent-soft:#DDF2EB;
+  --note-l:#FFE68C; --note-t:#C2E7FF; --note-ink:#2A2410;
+  --good:#1A8A55; --good-bg:#E2F4EA; --bad:#C23B33; --bad-bg:#FBE5E3; --warn:#A86A00;
+  --f-display:"Unbounded","Golos Text",system-ui,sans-serif; --f-body:"Golos Text",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --board:#14171E; --dot:#2B303B; --frame:#1C2029; --ink:#E5E8EF; --muted:#9AA1B2; --line:#2E3340;
+  --accent:#3CC69C; --accent-ink:#0B1A15; --accent-soft:#16352C;
+  --note-l:#5C4E17; --note-t:#1E4560; --note-ink:#F4EFD9;
+  --good:#47CF8E; --good-bg:#15342A; --bad:#F2786F; --bad-bg:#3C1E1D; --warn:#F0B54A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --board:#14171E; --dot:#2B303B; --frame:#1C2029; --ink:#E5E8EF; --muted:#9AA1B2; --line:#2E3340;
+  --accent:#3CC69C; --accent-ink:#0B1A15; --accent-soft:#16352C;
+  --note-l:#5C4E17; --note-t:#1E4560; --note-ink:#F4EFD9;
+  --good:#47CF8E; --good-bg:#15342A; --bad:#F2786F; --bad-bg:#3C1E1D; --warn:#F0B54A; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background-color:var(--board);background-image:radial-gradient(var(--dot) 1.2px,transparent 1.3px);background-size:24px 24px;
+  color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--frame)}
+h1,h2,h3{margin:0;text-wrap:balance;line-height:1.2}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.board{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--frame);border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;
+  padding:12px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 18px -12px rgba(20,30,50,.35)}
+.top-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.brand{display:flex;flex-direction:column;min-width:0}
+.brand h1{font-family:var(--f-display);font-weight:700;font-size:19px}
+.brand span{font-size:13px;color:var(--muted)}
+.clock{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.time{font-family:var(--f-display);font-weight:500;font-size:22px;font-variant-numeric:tabular-nums;min-width:5.2ch}
+.btn{border:0;border-radius:10px;padding:8px 14px;font-weight:600;background:var(--accent);color:var(--accent-ink)}
+.btn.soft{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.small{padding:5px 10px;font-size:14px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:6px 10px;font-size:14px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--ink)}
+.sync{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block}
+.sync.on i{background:var(--good)}
+.timeline{display:grid;grid-template-columns:5fr 10fr 10fr 10fr 10fr 10fr 5fr;gap:4px}
+.tl{border:0;text-align:left;background:var(--board);border-radius:8px;padding:5px 8px;min-width:0;display:flex;flex-direction:column;gap:1px;position:relative;overflow:hidden}
+.tl b{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl small{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tl .fillbar{position:absolute;left:0;bottom:0;height:3px;background:var(--accent);width:0}
+.tl.now{background:var(--accent-soft);outline:2px solid var(--accent)}
+.tl.done b{color:var(--muted)}
+@media (max-width:760px){.timeline{grid-template-columns:repeat(4,1fr)}.tl small{display:none}}
+
+/* frames */
+.frame-wrap{display:flex;flex-direction:column;gap:6px;scroll-margin-top:170px}
+.frame-label{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding-left:4px}
+.frame-label .mins{font-family:var(--f-display);font-size:12px;font-weight:500;color:var(--accent);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.frame-label h2{font-family:var(--f-display);font-weight:700;font-size:clamp(20px,3.4vw,26px)}
+.frame-label .theme{font-size:14px;color:var(--muted)}
+.frame{background:var(--frame);border:1.5px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:18px;
+  grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr) minmax(0,1fr)}
+.frame.now{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.frame.two{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+@media (max-width:980px){.frame,.frame.two{grid-template-columns:1fr}}
+.zone{display:flex;flex-direction:column;gap:12px;min-width:0}
+.zone + .zone{border-left:1px dashed var(--line);padding-left:18px}
+@media (max-width:980px){.zone + .zone{border-left:0;padding-left:0;border-top:1px dashed var(--line);padding-top:16px}}
+.zone h3{font-size:12.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.zone .task{font-size:15px;color:var(--muted)}
+
+/* vocab */
+.words{display:flex;flex-wrap:wrap;gap:8px}
+.word{border:1.5px solid var(--line);background:var(--board);border-radius:10px;padding:7px 11px;font-weight:600;font-size:15.5px;min-height:40px;transition:background .15s}
+.word:hover{border-color:var(--accent)}
+.word.flipped{background:var(--accent-soft);border-color:var(--accent);font-weight:500}
+
+/* rule */
+.rule{background:var(--board);border-radius:12px;padding:12px 14px;font-size:15px;display:flex;flex-direction:column;gap:6px}
+.rule b{color:var(--accent)}
+.rule .ex{color:var(--muted);font-size:14px}
+
+/* exercise */
+.ex-list{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px}
+.ex-list li{font-size:16.5px;line-height:2}
+.ex-list .hint{font-size:13px;color:var(--muted);margin-left:4px}
+.gap{font:inherit;font-weight:600;min-width:8.5em;color:var(--ink);background:transparent;border:0;border-bottom:2px solid var(--accent);border-radius:0;padding:0 4px;width:7.5em;max-width:100%;text-align:center}
+.gap.wide{width:100%;text-align:left;margin-top:2px}
+.gap:focus{outline:none;background:var(--accent-soft)}
+.gap.right{border-bottom-color:var(--good);color:var(--good)}
+.gap.wrong{border-bottom-color:var(--bad);color:var(--bad)}
+.fix{display:inline-block;font-size:13.5px;color:var(--good);font-weight:600;margin-left:6px;line-height:1.3}
+.ex-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.score{font-size:14px;font-weight:600;color:var(--muted)}
+
+/* speaking */
+.prompts{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.prompts li{border-left:3px solid var(--accent);padding:2px 0 2px 10px;font-size:15.5px}
+.prompts li .say{display:block;font-weight:600}
+.prompts li .ru{display:block;font-size:13.5px;color:var(--muted)}
+.notes{display:flex;flex-wrap:wrap;gap:8px;min-height:20px}
+.note{position:relative;background:var(--note-l);color:var(--note-ink);padding:9px 26px 9px 10px;border-radius:3px 3px 10px 3px;font-size:15px;max-width:100%;
+  box-shadow:0 2px 4px -2px rgba(0,0,0,.25);transform:rotate(-.6deg);overflow-wrap:anywhere}
+.note:nth-child(even){transform:rotate(.7deg)}
+.note.t{background:var(--note-t)}
+.note small{display:block;font-size:11px;opacity:.7}
+.note button{position:absolute;top:2px;right:4px;border:0;background:transparent;color:var(--note-ink);opacity:.55;font-size:16px;line-height:1;padding:2px}
+.note button:hover{opacity:1}
+.add{display:flex;gap:6px}
+.add input{flex:1;min-width:0;font:inherit;font-size:15px;color:var(--ink);background:var(--board);border:1.5px solid var(--line);border-radius:10px;padding:7px 10px}
+.add input:focus{outline:none;border-color:var(--accent)}
+.empty{font-size:13.5px;color:var(--muted)}
+
+/* quiz */
+.mc{display:flex;flex-direction:column;gap:14px;margin:0;padding-left:22px}
+.mc li{display:flex;flex-direction:column;gap:6px}
+.mc .q{font-weight:600;font-size:16.5px}
+.mc .opts{display:flex;flex-wrap:wrap;gap:6px}
+.mc .opt{border:1.5px solid var(--line);background:var(--board);border-radius:10px;padding:6px 12px;font-weight:600}
+.mc .opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.mc .opt.right{border-color:var(--good);background:var(--good-bg);color:var(--good)}
+.mc .opt.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.teacher{font-size:13.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+.teacher b{color:var(--warn)}
+
+/* Pastel scrapbook skin: soft pink dotted board, each block on its own pastel sheet, washi tape, pastel sticker labels, handwritten notes */
+:root{
+  --board:#FFF0F6; --dot:#F6C9DD; --frame:#FFFFFF; --ink:#33213A; --muted:#7D6380; --line:#F2D3E2;
+  --accent:#D63F86; --accent-ink:#FFFFFF; --accent-soft:#FFE0EE;
+  --note-l:#FFF3A8; --note-t:#D6F0FF; --note-ink:#2E2228;
+  --good:#16855A; --good-bg:#E0F6EA; --bad:#C23A55; --bad-bg:#FFE6EB; --warn:#A9531B;
+  --p-pink:#FFDDEB; --p-mint:#D9F5E6; --p-peach:#FFE4D2; --p-lav:#E9E0FF; --p-butter:#FFF4C7; --p-sky:#DCEFFF; --p-lime:#E8F7C8;
+  --s-pink:#FFF6FA; --s-mint:#F3FCF7; --s-peach:#FFF7F1; --s-lav:#F8F5FF; --s-butter:#FFFCEE; --s-sky:#F4FAFF; --s-lime:#F8FDEE;
+  --tape:rgba(255,170,205,.6); --tape2:rgba(190,175,255,.55);
+  --f-hand:"Caveat","Golos Text",cursive;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --board:#261A26; --dot:#43303F; --frame:#30222F; --ink:#FAEDF5; --muted:#CDB2C6; --line:#4D3849;
+  --accent:#FF8CC0; --accent-ink:#2A1020; --accent-soft:#4E2A42;
+  --note-l:#5E5420; --note-t:#24465A; --note-ink:#FBF4E0;
+  --good:#5BD39C; --good-bg:#1B3A2D; --bad:#FF8FA3; --bad-bg:#43242C; --warn:#FFB989;
+  --p-pink:#4E2A42; --p-mint:#23443A; --p-peach:#4A3226; --p-lav:#3A3158; --p-butter:#4A4224; --p-sky:#233B52; --p-lime:#34431F;
+  --s-pink:#33212F; --s-mint:#22302B; --s-peach:#332724; --s-lav:#2C2738; --s-butter:#332E22; --s-sky:#222C38; --s-lime:#2A3122;
+  --tape:rgba(255,140,192,.38); --tape2:rgba(175,160,255,.36); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --board:#261A26; --dot:#43303F; --frame:#30222F; --ink:#FAEDF5; --muted:#CDB2C6; --line:#4D3849;
+  --accent:#FF8CC0; --accent-ink:#2A1020; --accent-soft:#4E2A42;
+  --note-l:#5E5420; --note-t:#24465A; --note-ink:#FBF4E0;
+  --good:#5BD39C; --good-bg:#1B3A2D; --bad:#FF8FA3; --bad-bg:#43242C; --warn:#FFB989;
+  --p-pink:#4E2A42; --p-mint:#23443A; --p-peach:#4A3226; --p-lav:#3A3158; --p-butter:#4A4224; --p-sky:#233B52; --p-lime:#34431F;
+  --s-pink:#33212F; --s-mint:#22302B; --s-peach:#332724; --s-lav:#2C2738; --s-butter:#332E22; --s-sky:#222C38; --s-lime:#2A3122;
+  --tape:rgba(255,140,192,.38); --tape2:rgba(175,160,255,.36); color-scheme:dark}
+body{background-size:22px 22px}
+.top{border:2px solid var(--line);border-top:0;box-shadow:0 10px 24px -16px rgba(214,63,134,.45)}
+.brand h1{color:var(--accent)}
+.tl{background:var(--p-pink)}
+.tl:nth-child(2){background:var(--p-mint)} .tl:nth-child(3){background:var(--p-peach)} .tl:nth-child(4){background:var(--p-lav)}
+.tl:nth-child(5){background:var(--p-butter)} .tl:nth-child(6){background:var(--p-sky)} .tl:nth-child(7){background:var(--p-lime)}
+.tl.now{outline:2px solid var(--accent)}
+.tl .fillbar{background:var(--accent)}
+.frame-wrap{scroll-margin-top:180px;--pc:var(--p-pink);--sc:var(--s-pink)}
+.frame-wrap:nth-child(2){--pc:var(--p-mint);--sc:var(--s-mint)}
+.frame-wrap:nth-child(3){--pc:var(--p-peach);--sc:var(--s-peach)}
+.frame-wrap:nth-child(4){--pc:var(--p-lav);--sc:var(--s-lav)}
+.frame-wrap:nth-child(5){--pc:var(--p-butter);--sc:var(--s-butter)}
+.frame-wrap:nth-child(6){--pc:var(--p-sky);--sc:var(--s-sky)}
+.frame-wrap:nth-child(7){--pc:var(--p-lime);--sc:var(--s-lime)}
+.frame-label{align-items:center}
+.frame-label h2{background:var(--pc);color:var(--ink);padding:6px 16px 8px;border-radius:14px;transform:rotate(-1.3deg);box-shadow:3px 3px 0 var(--line)}
+.frame-wrap:nth-child(even) .frame-label h2{transform:rotate(1.1deg)}
+.frame-label .mins{background:var(--frame);color:var(--accent);border:1.5px solid var(--line);padding:3px 9px;border-radius:999px}
+.frame-label .theme{font-family:var(--f-hand);font-size:23px;color:var(--accent)}
+.frame{position:relative;background:var(--sc);border:2px solid var(--pc);border-radius:24px;margin-top:10px}
+.frame::before,.frame::after{content:"";position:absolute;top:-13px;width:96px;height:26px;background:var(--tape);border-radius:3px;pointer-events:none}
+.frame::before{left:28px;transform:rotate(-5deg)}
+.frame::after{right:36px;background:var(--tape2);transform:rotate(4deg)}
+.frame.now{border-color:var(--accent);box-shadow:0 0 0 5px var(--accent-soft)}
+.zone h3{align-self:flex-start;color:var(--ink);padding:4px 11px;border-radius:999px;letter-spacing:.06em;background:var(--pc)}
+.zone + .zone{border-left:2px dotted var(--pc)}
+@media (max-width:980px){.zone + .zone{border-left:0;border-top:2px dotted var(--pc)}}
+.word{border-radius:999px;background:var(--frame);border:1.5px solid var(--pc);padding:7px 14px}
+.word:hover{border-color:var(--accent)}
+.word.flipped{background:var(--pc);border-color:var(--pc)}
+.rule{background:var(--frame);border:1.5px dashed var(--pc);border-radius:16px}
+.rule b{color:var(--accent)}
+.gap{border-bottom:2.5px dashed var(--accent)}
+.gap:focus{background:var(--pc)}
+.btn{background:var(--accent);border-radius:999px;box-shadow:2px 2px 0 var(--line)}
+.btn:active{transform:translate(1px,1px);box-shadow:none}
+.btn.soft{background:var(--frame);box-shadow:none;border-radius:999px}
+.seg button[aria-pressed="true"]{background:var(--p-pink)}
+.prompts li{border-left:4px solid var(--accent);background:var(--frame);border-radius:0 12px 12px 0;padding:6px 10px}
+.note{font-family:var(--f-hand);font-size:21px;line-height:1.15;padding:12px 28px 12px 12px}
+.note small{font-family:var(--f-body)}
+.teacher{font-family:var(--f-hand);font-size:19px;line-height:1.25;border-top:2px dotted var(--pc)}
+.teacher b{font-family:var(--f-body);font-size:13px;color:var(--accent)}
+.mc .opt{border-radius:999px;background:var(--frame)}
+.add input{background:var(--frame)}
+.tok{cursor:pointer;border-radius:4px;border-bottom:1.5px dotted var(--muted);transition:background .12s}
+.tok:hover,.tok.on{background:var(--accent-soft)}
+.tok:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.trpop{position:absolute;z-index:40;background:var(--frame);color:var(--ink);border:2px solid var(--accent);border-radius:14px;padding:10px 32px 10px 14px;display:flex;flex-direction:column;gap:2px;box-shadow:0 10px 26px -10px rgba(0,0,0,.35);font-size:15.5px;line-height:1.35}
+.trpop b{font-size:18px;color:var(--accent)}
+.trpop .trx{position:absolute;top:4px;right:6px;border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;padding:2px 4px}
+.trhint{font-size:13.5px;color:var(--muted)}
+.frame.one{grid-template-columns:1fr}
+.sendtext{width:100%;min-height:200px;font:13.5px/1.5 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--frame);border:1.5px solid var(--line);border-radius:12px;padding:12px;resize:vertical}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="board">
+  <header class="top" id="top">
+    <div class="top-row">
+      <div class="brand"><h1>Урок с Лерой №4 · готовимся к контрольной</h1><span>Нажми на любое английское слово, чтобы увидеть перевод · 60 минут · Progress Check 2: вещи, страны, have / has, this / these, plurals, числа и покупки</span></div>
+      <div class="clock">
+        <span class="time" id="time">00:00</span>
+        <button class="btn" id="startBtn">Начать урок</button>
+        <button class="btn soft small" id="resetBtn" hidden>Сбросить таймер</button>
+      </div>
+      <div class="clock">
+        <span class="sync" id="sync"><i></i><span>Подключаю доску…</span></span>
+      </div>
+    </div>
+    <nav class="timeline" id="timeline" aria-label="План урока"></nav>
+  </header>
+  <main id="frames" style="display:flex;flex-direction:column;gap:40px"></main>
+</div>
+
+<script>
+const BLOCKS = [
+ { id:"warm", start:0, end:5, title:"Разминка", theme:"Я и мои вещи", kind:"warm",
+   speak:[
+     ["Where are you from? — I'm from Russia. I'm Russian.","Откуда ты? Какой ты национальности?"],
+     ["Have you got a bike? Have you got a guitar?","Что у тебя есть? Отвечай коротко: Yes, I have. / No, I haven't."],
+     ["What's your favourite thing? My favourite thing is my…","Какая твоя любимая вещь?"],
+     ["Count to 100 in tens: ten, twenty, thirty…","Посчитай десятками до ста"]
+   ],
+   teacher:"Урок готовит к Progress Check 2 (учебник, стр. 44). Задания в блоках повторяют задания 1–7 из контрольной, только в другом порядке." },
+
+ { id:"things", start:5, end:15, title:"Мои вещи", theme:"Задание 1: допиши слово",
+   vocab:[["skateboard","скейтборд"],["helmet","шлем"],["basketball","баскетбольный мяч"],["gloves","перчатки"],["bicycle","велосипед"],["trainers","кроссовки"],["cap","кепка"],["guitar","гитара"],["digital camera","цифровой фотоаппарат"],["scarf","шарф"],["watch","наручные часы"],["handbag","сумочка"],["teddy bear","плюшевый мишка"]],
+   rule:`<p>Как в контрольной: по первой букве и количеству пропусков вспомни слово целиком.</p>
+         <p>Слова с подвохом: bi<b>c</b>y<b>c</b>le (две c), g<b>u</b>itar (немая u), sc<b>ar</b>f, tr<b>ai</b>ners</p>
+         <p class="ex">gloves и trainers всегда во множественном числе: пара перчаток, пара кроссовок.</p>`,
+   ex:[
+     {id:"th-1", q:"баскетбольный мяч: b _ _ _ _ t _ _ _ _ → ___", ans:["basketball"]},
+     {id:"th-2", q:"сумочка: h _ _ _ _ _ g → ___", ans:["handbag"]},
+     {id:"th-3", q:"перчатки: g _ _ _ e _ → ___", ans:["gloves"]},
+     {id:"th-4", q:"кроссовки: t _ _ _ _ _ _ _ → ___", ans:["trainers"]},
+     {id:"th-5", q:"наручные часы: w _ _ _ h → ___", ans:["watch"]},
+     {id:"th-6", q:"шарф: s _ _ r _ → ___", ans:["scarf"]},
+     {id:"th-7", q:"шлем: h _ _ _ _ _ → ___", ans:["helmet"]},
+     {id:"th-8", q:"велосипед: b _ _ y _ _ _ → ___", ans:["bicycle"]},
+     {id:"th-9", q:"кепка: c _ _ → ___", ans:["cap"]},
+     {id:"th-10", q:"гитара: g _ _ _ a _ → ___", ans:["guitar"]}
+   ],
+   speak:[
+     ["I've got a red cap and a blue helmet.","Опиши свои вещи: какого они цвета?"],
+     ["It's got two wheels. You can ride it. What is it?","Загадай вещь, второй угадывает"],
+     ["My favourite thing is my… It's…","Расскажи про любимую вещь: какая она, откуда"]
+   ],
+   teacher:"В контрольной за это задание 10 баллов (по 1 за слово). Если слово не вспоминается, нажмите на карточку слева." },
+
+ { id:"nat", start:15, end:25, title:"Страны и национальности", theme:"Задание 2",
+   vocab:[["Russia → Russian","Россия → русский"],["France → French","Франция → француз"],["Japan → Japanese","Япония → японец"],["the USA → American","США → американец"],["the UK → British","Великобритания → британец"],["Canada → Canadian","Канада → канадец"],["Australia → Australian","Австралия → австралиец"],["a country","страна"],["a nationality","национальность"],["the capital","столица"]],
+   rule:`<p><b>-ian / -an</b>: Russia → Russ<b>ian</b>, Canada → Canad<b>ian</b>, Australia → Australi<b>an</b>, the USA → Americ<b>an</b></p>
+         <p><b>-ese</b>: Japan → Japan<b>ese</b></p>
+         <p><b>Запомнить</b>: France → <b>French</b>, the UK → <b>British</b></p>
+         <p class="ex">Национальности всегда с большой буквы: I'm Russian.</p>`,
+   ex:[
+     {id:"na-1", q:"Russia → ___", ans:["russian"]},
+     {id:"na-2", q:"France → ___", ans:["french"]},
+     {id:"na-3", q:"Japan → ___", ans:["japanese"]},
+     {id:"na-4", q:"the USA → ___", ans:["american"]},
+     {id:"na-5", q:"the UK → ___", ans:["british"]},
+     {id:"na-6", q:"Canada → ___", ans:["canadian"]},
+     {id:"na-7", q:"Australia → ___", ans:["australian"]}
+   ],
+   speak:[
+     ["Where is he from? — He's from Japan. He's Japanese.","Назови страну, второй говорит национальность"],
+     ["Mickey Mouse is American. Cheburashka is…","Откуда любимые мультперсонажи?"],
+     ["I'd like to go to… because…","В какую страну ты хочешь поехать?"]
+   ],
+   teacher:"7 слов по 2 балла. Чаще всего путают French и British: у них нет общего окончания." },
+
+ { id:"have", start:25, end:35, title:"have / has / haven't / hasn't", theme:"Задание 4",
+   vocab:[["a computer","компьютер"],["a sister","сестра"],["a brother","брат"],["a pen","ручка"],["a school bag","школьный рюкзак"],["a collection","коллекция"]],
+   rule:`<p><b>I, you, we, they</b> → have / haven't · <b>he, she, it, Tom</b> → has / hasn't</p>
+         <p>Вопрос: <b>Have</b> they got a computer? <b>Has</b> Tom got a pen?</p>
+         <p>Короткий ответ без got: Yes, they <b>have</b>. / No, I <b>haven't</b>. / Yes, he <b>has</b>.</p>
+         <p class="ex">Ошибка урока 3: «Have got you got…?» Вопрос начинается с одного слова: Have или Has.</p>`,
+   ex:[
+     {id:"hv-1", q:"___ they got a computer?", ans:["have"]},
+     {id:"hv-2", q:"Yes, they ___.", ans:["have"]},
+     {id:"hv-3", q:"___ he got a sister or a brother?", ans:["has"]},
+     {id:"hv-4", q:"He ___ got a brother.", ans:["has","'s"]},
+     {id:"hv-5", q:"___ Tom got a pen in his school bag?", ans:["has"]},
+     {id:"hv-6", q:"Yes, he ___.", ans:["has"]},
+     {id:"hv-7", q:"___ you got a computer?", ans:["have"]},
+     {id:"hv-8", q:"No, I ___.", ans:["haven't","have not"]}
+   ],
+   speak:[
+     ["Have you got a computer? — Yes, I have. / No, I haven't.","Интервью: 5 вопросов друг другу, отвечаем коротко"],
+     ["Has your mum got a car? Has your friend got a pet?","Вопросы про семью и друзей с Has"],
+     ["I've got a collection of… It's got…","Есть ли у тебя коллекция? Что в ней?"]
+   ],
+   teacher:"Задание 4 стоит 16 баллов: 8 пропусков по 2. Главное: в коротком ответе нет got." },
+
+ { id:"this", start:35, end:45, title:"this / these и plurals", theme:"Задания 5 и 6",
+   vocab:[["this","этот (рядом, один)"],["these","эти (рядом, много)"],["that","тот (далеко, один)"],["those","те (далеко, много)"],["a boy","мальчик"],["a party","вечеринка"],["a key ring","брелок"],["a doll","кукла"]],
+   rule:`<p><b>this</b> — один, рядом · <b>these</b> — много, рядом</p>
+         <p><b>that</b> — один, далеко · <b>those</b> — много, далеко</p>
+         <p>Plurals: party → part<b>ies</b>, boy → boy<b>s</b>, leaf → lea<b>ves</b>, child → <b>children</b>, man → <b>men</b></p>
+         <p class="ex">Подсказка в предложении: books, gloves — много → these / those; boy, friend — один → this / that.</p>`,
+   ex:[
+     {id:"ts-1", q:"___ boy over there is John.", hint:"(That / This)", ans:["that"]},
+     {id:"ts-2", q:"___ books are Tony's.", hint:"(This / These)", ans:["these"]},
+     {id:"ts-3", q:"___ is our friend, Pete.", hint:"(This / These)", ans:["this"]},
+     {id:"ts-4", q:"___ gloves are from my mum.", hint:"(Those / This)", ans:["those"]},
+     {id:"pl-1", q:"child → ___", ans:["children"]},
+     {id:"pl-2", q:"man → ___", ans:["men"]},
+     {id:"pl-3", q:"box → ___", ans:["boxes"]},
+     {id:"pl-4", q:"leaf → ___", ans:["leaves"]},
+     {id:"pl-5", q:"watch → ___", ans:["watches"]},
+     {id:"pl-6", q:"boy → ___", ans:["boys"]},
+     {id:"pl-7", q:"party → ___", ans:["parties"]}
+   ],
+   speak:[
+     ["This is my pen. These are my books.","Покажи вещи на столе: одну и несколько"],
+     ["That is a window. Those are trees.","Покажи что-то далеко за окном или в комнате"],
+     ["Is this your scarf? — Yes, it is. / No, it isn't.","Угадай, чья вещь"]
+   ],
+   teacher:"Plurals тема закрыта, тут только повтор. Новое здесь this / these / that / those: проверьте, что Лера смотрит на слово после пропуска." },
+
+ { id:"shop", start:45, end:55, title:"Числа и покупки", theme:"Задания 3 и 7",
+   vocab:[["twenty","20"],["thirty","30"],["forty","40 (без u!)"],["fifty","50"],["sixty","60"],["ninety","90"],["a hundred","100"],["a thousand","1000"],["souvenir","сувенир"],["How much is it?","Сколько это стоит?"]],
+   rule:`<p>Десятки: twenty, thirty, <b>forty</b> (не fourty!), fifty, sixty, seventy, eighty, ninety</p>
+         <p>Двузначные через дефис: 99 = ninety<b>-</b>nine, 43 = forty<b>-</b>three</p>
+         <p><b>Ответы для диалогов 6–10:</b> a) I want to buy a doll. · b) It's £2. · c) Sure. That's £4. · d) Yes, it is. · e) That's a good idea.</p>`,
+   ex:[
+     {id:"nu-1", q:"99 → ___", ans:["ninety-nine","ninety nine"]},
+     {id:"nu-2", q:"32 → ___", ans:["thirty-two","thirty two"]},
+     {id:"nu-3", q:"48 → ___", ans:["forty-eight","forty eight"]},
+     {id:"nu-4", q:"60 → ___", ans:["sixty"]},
+     {id:"nu-5", q:"43 → ___", ans:["forty-three","forty three"]},
+     {id:"dl-1", q:"How about this key ring? → ___", hint:"(a–e)", ans:["e"], show:"e) That's a good idea."},
+     {id:"dl-2", q:"Can I have two, please? → ___", hint:"(a–e)", ans:["c"], show:"c) Sure. That's £4."},
+     {id:"dl-3", q:"How can I help you? → ___", hint:"(a–e)", ans:["a"], show:"a) I want to buy a doll."},
+     {id:"dl-4", q:"How much is it? → ___", hint:"(a–e)", ans:["b"], show:"b) It's £2."},
+     {id:"dl-5", q:"Is this your new scarf? → ___", hint:"(a–e)", ans:["d"], show:"d) Yes, it is."}
+   ],
+   speak:[
+     ["How can I help you? — I want to buy a teddy bear. — How much is it? — It's £5.","Сыграйте в магазин сувениров: один продавец, второй покупатель"],
+     ["Two key rings, please. — Sure. That's £6.","Купи несколько вещей и посчитай цену"],
+     ["Say the numbers: 15 / 50, 13 / 30, 14 / 40","Чем отличаются fifteen и fifty?"]
+   ],
+   teacher:"В диалогах Лера пишет букву ответа. В задании 3 частая ошибка: fourty вместо forty." },
+
+ { id:"final", start:55, end:60, title:"Итог урока", theme:"Мини-контрольная", kind:"final",
+   mc:[
+     {id:"q1", q:"кроссовки = ___", o:["gloves","trainers","helmet"], a:1},
+     {id:"q2", q:"France → ___", o:["Franch","French","Francish"], a:1},
+     {id:"q3", q:"40 = ___", o:["fourty","forty","fourteen"], a:1},
+     {id:"q4", q:"___ your sister got a computer?", o:["Have","Has","Is"], a:1},
+     {id:"q5", q:"No, I ___.", o:["haven't got","haven't","hasn't"], a:1},
+     {id:"q6", q:"___ gloves over there are mine.", o:["That","This","Those"], a:2},
+     {id:"q7", q:"party → ___", o:["partys","parties","partyes"], a:1},
+     {id:"q8", q:"How much is it? — ___", o:["Yes, it is.","It's £2.","I want a doll."], a:1}
+   ],
+   teacher:"После мини-контрольной Лера нажимает «Отправить результаты Кате». Ошибки из текста стоит ещё раз пройти перед настоящей контрольной." }
+];
+
+/* ---------- state & sync ---------- */
+const S = { answers:{}, notes:[], startedAt:null, who:"l", flipped:new Set() };
+try{ const w=localStorage.getItem("lesson4p-who"); if(w==="t"||w==="l") S.who=w; }catch(e){}
+let DB=null;
+const norm = s => String(s||"").toLowerCase().replace(/[’`´]/g,"'").replace(/[.!?]+$/,"").replace(/\s+/g," ").trim();
+const isRight = (ex,v) => ex.ans.some(a => norm(a)===norm(v));
+const $ = id => document.getElementById(id);
+function el(tag, attrs, ...kids){ const e=document.createElement(tag); if(attrs) for(const k in attrs){ if(k==="class") e.className=attrs[k]; else if(k==="html") e.innerHTML=attrs[k]; else if(k==="text") e.textContent=attrs[k]; else e.setAttribute(k,attrs[k]); } kids.flat().forEach(c=>{ if(c!=null) e.append(c.nodeType?c:document.createTextNode(c)); }); return e; }
+
+const pending={}, inflight={}, timers={};
+const LS_KEY="lera-lesson4-answers";
+function saveLocal(){ try{ localStorage.setItem(LS_KEY, JSON.stringify({answers:S.answers, startedAt:S.startedAt})); }catch(e){} }
+try{ const d=JSON.parse(localStorage.getItem(LS_KEY)||"null"); if(d){ S.answers=d.answers||{}; if(d.startedAt) S.startedAt=d.startedAt; } }catch(e){}
+function writeAnswer(id, v){
+  S.answers[id]=v; saveLocal();
+  if(!DB) return;
+  clearTimeout(timers[id]);
+  timers[id]=setTimeout(()=>flush(id), 450);
+}
+async function flush(id){
+  if(inflight[id]){ pending[id]=true; return; }
+  inflight[id]=true;
+  try{ await DB.doc("answers/"+id).set({v:S.answers[id], at:Date.now()}); }catch(e){ setSync(false,"Не удалось сохранить: проверьте интернет или доступ к доске"); }
+  inflight[id]=false;
+  if(pending[id]){ pending[id]=false; flush(id); }
+}
+function setAnswerNow(id, v){ S.answers[id]=v; saveLocal(); if(DB){ clearTimeout(timers[id]); flush(id); } }
+
+/* ---------- build ---------- */
+function buildTimeline(){
+  const nav=$("timeline"); nav.textContent="";
+  BLOCKS.forEach(b=>{
+    const t=el("button",{class:"tl",id:"tl-"+b.id,"aria-label":b.title+", "+b.start+"–"+b.end+" минута"},
+      el("b",{text:b.title}), el("small",{text:b.start+"–"+b.end+" мин"}), el("span",{class:"fillbar"}));
+    t.addEventListener("click",()=>$("f-"+b.id).scrollIntoView({behavior:"smooth",block:"start"}));
+    nav.append(t);
+  });
+}
+
+function vocabZone(b){
+  const words=el("div",{class:"words"});
+  b.vocab.forEach(([en,ru],i)=>{
+    const key=b.id+"-"+i;
+    const w=el("button",{class:"word","data-key":key,"aria-label":"Карточка: "+en,text:en});
+    w.addEventListener("click",()=>{ const f=S.flipped.has(key); f?S.flipped.delete(key):S.flipped.add(key); w.textContent=f?en:ru; w.classList.toggle("flipped",!f); });
+    words.append(w);
+  });
+  return el("section",{class:"zone"}, el("h3",{text:"Лексика"}),
+    el("p",{class:"task",text:"Прочитай слово вслух и переведи. Нажми на карточку, чтобы проверить перевод."}), words);
+}
+
+function grammarZone(b){
+  const list=el("ol",{class:"ex-list"});
+  b.ex.forEach(ex=>{
+    const li=el("li",{"data-ex":ex.id});
+    const parts=ex.q.split("___");
+    li.append(parts[0]);
+    const inp=el("input",{class:"gap"+(ex.wide?" wide":""),id:"in-"+ex.id,type:"text",autocomplete:"off",spellcheck:"false","aria-label":"Ответ: "+ex.q});
+    inp.addEventListener("input",()=>{ writeAnswer(ex.id, inp.value); paintChecks(b); });
+    li.append(inp, parts[1]||"");
+    if(ex.hint) li.append(el("span",{class:"hint",text:ex.hint}));
+    li.append(el("span",{class:"fix",id:"fix-"+ex.id}));
+    list.append(li);
+  });
+  const checkBtn=el("button",{class:"btn small",id:"chk-"+b.id,text:"Проверить"});
+  checkBtn.addEventListener("click",()=>{ const on=!S.answers["check-"+b.id]; setAnswerNow("check-"+b.id, on); paintChecks(b); });
+  const clearBtn=el("button",{class:"btn soft small",text:"Стереть ответы"});
+  clearBtn.addEventListener("click",()=>{ b.ex.forEach(ex=>{ setAnswerNow(ex.id,""); $("in-"+ex.id).value=""; }); setAnswerNow("check-"+b.id,false); paintChecks(b); });
+  return el("section",{class:"zone"}, el("h3",{text:"Грамматика"}),
+    el("div",{class:"rule",html:b.rule}),
+    el("p",{class:"task",text:"Впиши пропущенное слово."}), list,
+    el("div",{class:"ex-tools"}, checkBtn, clearBtn, el("span",{class:"score",id:"score-"+b.id})));
+}
+
+function notesBox(b){
+  const box=el("div",{class:"notes",id:"notes-"+b.id});
+  const inp=el("input",{type:"text",id:"note-in-"+b.id,maxlength:"160",placeholder:"Запиши фразу на стикер…",autocomplete:"off"});
+  const add=el("button",{class:"btn small",text:"Добавить"});
+  const go=()=>{ const t=inp.value.trim(); if(!t) return; addNote(b.id,t); inp.value=""; };
+  add.addEventListener("click",go);
+  inp.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); });
+  return [box, el("div",{class:"add"}, inp, add)];
+}
+
+function speakZone(b){
+  const list=el("ul",{class:"prompts"});
+  b.speak.forEach(([say,ru])=>list.append(el("li",null, el("span",{class:"say",text:say}), el("span",{class:"ru",text:ru}))));
+  return el("section",{class:"zone"}, el("h3",{text:"Говорение"}), list,
+    el("p",{class:"teacher",html:"<b>Учителю:</b> "+b.teacher}));
+}
+
+function finalZones(b){
+  const list=el("ol",{class:"mc"});
+  b.mc.forEach(m=>{
+    const opts=el("div",{class:"opts"});
+    m.o.forEach((o,i)=>{
+      const btn=el("button",{class:"opt","data-mc":m.id,"data-i":String(i),"aria-pressed":"false",text:o});
+      btn.addEventListener("click",()=>{ setAnswerNow(m.id,i); paintFinal(b); });
+      opts.append(btn);
+    });
+    list.append(el("li",null, el("span",{class:"q",text:m.q}), opts));
+  });
+  const chk=el("button",{class:"btn small",id:"chk-final",text:"Проверить"});
+  chk.addEventListener("click",()=>{ setAnswerNow("check-final", !S.answers["check-final"]); paintFinal(b); });
+  const quiz=el("section",{class:"zone"}, el("h3",{text:"Мини-тест · по вопросу на каждую тему"}), list,
+    el("div",{class:"ex-tools"}, chk, el("span",{class:"score",id:"score-final"})));
+  const sendBtn=el("button",{class:"btn",id:"sendBtn",text:"Отправить результаты Кате"});
+  sendBtn.addEventListener("click",sendResults);
+  const ta=el("textarea",{id:"sendText",readonly:"",class:"sendtext","aria-label":"Результаты урока"}); ta.hidden=true;
+  const wrap=el("section",{class:"zone"}, el("h3",{text:"Отправить результаты Кате"}),
+    el("p",{class:"task",text:"Когда закончишь все блоки, нажми кнопку. Результат скопируется: вставь его в сообщение Кате."}),
+    el("div",{class:"ex-tools"}, sendBtn, el("span",{class:"score",id:"sendMsg","aria-live":"polite"})), ta,
+    el("p",{class:"teacher",html:"<b>Учителю:</b> "+b.teacher}));
+  return [quiz, wrap];
+}
+
+function warmZones(b){
+  const list=el("ul",{class:"prompts"});
+  b.speak.forEach(([say,ru])=>list.append(el("li",null, el("span",{class:"say",text:say}), el("span",{class:"ru",text:ru}))));
+  return [ el("section",{class:"zone"}, el("h3",{text:"Говорение · вопросы и ответы"}), list,
+             el("p",{class:"teacher",html:"<b>Учителю:</b> "+b.teacher})) ];
+}
+
+function buildFrames(){
+  const main=$("frames"); main.textContent="";
+  BLOCKS.forEach(b=>{
+    let zones;
+    if(b.kind==="warm") zones=warmZones(b);
+    else if(b.kind==="final") zones=finalZones(b);
+    else zones=[vocabZone(b), grammarZone(b), speakZone(b)];
+    const frame=el("div",{class:"frame"+(zones.length===2?" two":zones.length===1?" one":""),id:"frame-"+b.id}, ...zones);
+    main.append(el("section",{class:"frame-wrap",id:"f-"+b.id},
+      el("div",{class:"frame-label"}, el("span",{class:"mins",text:b.start+"–"+b.end+" МИН"}), el("h2",{text:b.title}), el("span",{class:"theme",text:b.theme})),
+      frame));
+  });
+}
+
+/* ---------- paint from state ---------- */
+function paintChecks(b){
+  const on=!!S.answers["check-"+b.id]; let right=0;
+  b.ex.forEach(ex=>{
+    const inp=$("in-"+ex.id), fix=$("fix-"+ex.id), v=S.answers[ex.id]||"";
+    const ok=isRight(ex,v); if(ok) right++;
+    inp.classList.toggle("right", on && ok); inp.classList.toggle("wrong", on && !ok);
+    fix.textContent = on && !ok ? "→ "+(ex.show||ex.ans[0]) : "";
+  });
+  $("chk-"+b.id).textContent = on ? "Скрыть проверку" : "Проверить";
+  $("score-"+b.id).textContent = on ? "Верно "+right+" из "+b.ex.length : "";
+}
+function paintFinal(b){
+  const on=!!S.answers["check-final"]; let right=0;
+  b.mc.forEach(m=>{
+    const chosen=S.answers[m.id];
+    if(chosen===m.a) right++;
+    document.querySelectorAll('[data-mc="'+m.id+'"]').forEach(btn=>{
+      const i=+btn.dataset.i;
+      btn.setAttribute("aria-pressed", String(chosen===i));
+      btn.classList.toggle("right", on && i===m.a);
+      btn.classList.toggle("wrong", on && chosen===i && i!==m.a);
+    });
+  });
+  $("chk-final").textContent = on ? "Скрыть проверку" : "Проверить";
+  $("score-final").textContent = on ? "Верно "+right+" из "+b.mc.length : "";
+}
+function paintInputs(){
+  const active=document.activeElement;
+  BLOCKS.forEach(b=>{
+    if(b.ex){ b.ex.forEach(ex=>{ const inp=$("in-"+ex.id); const v=S.answers[ex.id]||""; if(inp!==active && inp.value!==v) inp.value=v; }); paintChecks(b); }
+    if(b.mc) paintFinal(b);
+  });
+}
+function paintNotes(){
+  BLOCKS.forEach(b=>{
+    const box=$("notes-"+b.id); if(!box) return;
+    box.textContent="";
+    const mine=S.notes.filter(n=>n.block===b.id);
+    if(!mine.length){ box.append(el("span",{class:"empty",text:"Пока нет стикеров."})); return; }
+    mine.forEach(n=>{
+      const del=el("button",{"aria-label":"Удалить стикер",text:"×"});
+      del.addEventListener("click",()=>removeNote(n));
+      box.append(el("div",{class:"note"+(n.who==="t"?" t":"")}, el("small",{text:n.who==="t"?"Учитель":"Лера"}), n.text, del));
+    });
+  });
+}
+function addNote(block,text){
+  const n={block,text,who:S.who,at:Date.now()};
+  if(DB){ DB.collection("notes").add(n).catch(()=>setSync(false,"Стикер не сохранился: проверьте доступ к доске")); }
+  else { n.id="local-"+n.at; S.notes.push(n); paintNotes(); }
+}
+function removeNote(n){
+  if(DB && n.id && !String(n.id).startsWith("local-")) DB.doc("notes/"+n.id).delete().catch(()=>{});
+  else { S.notes=S.notes.filter(x=>x!==n); paintNotes(); }
+}
+
+/* ---------- timer ---------- */
+function tick(){
+  const startBtn=$("startBtn"), resetBtn=$("resetBtn");
+  if(!S.startedAt){ $("time").textContent="00:00"; startBtn.hidden=false; resetBtn.hidden=true; markNow(-1); return; }
+  startBtn.hidden=true; resetBtn.hidden=false;
+  const sec=Math.max(0,Math.floor((Date.now()-S.startedAt)/1000));
+  const m=Math.floor(sec/60), s=sec%60;
+  $("time").textContent = sec>=3600 ? "60:00" : String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+  markNow(sec/60);
+}
+let lastNow=null;
+function markNow(min){
+  BLOCKS.forEach(b=>{
+    const t=$("tl-"+b.id), f=$("frame-"+b.id);
+    const now=min>=b.start && min<b.end, done=min>=b.end;
+    t.classList.toggle("now",now); t.classList.toggle("done",done); f.classList.toggle("now",now);
+    t.querySelector(".fillbar").style.width = min<0 ? "0" : Math.max(0,Math.min(100,(min-b.start)/(b.end-b.start)*100))+"%";
+    if(now && lastNow!==b.id){ lastNow=b.id; }
+  });
+}
+$("startBtn").addEventListener("click",()=>{ S.startedAt=Date.now(); saveLocal(); tick(); if(DB) DB.doc("lesson/state").set({startedAt:S.startedAt}).catch(()=>{}); });
+$("resetBtn").addEventListener("click",()=>{ S.startedAt=null; lastNow=null; saveLocal(); tick(); if(DB) DB.doc("lesson/state").set({startedAt:null}).catch(()=>{}); });
+
+/* ---------- who ---------- */
+function paintWho(){}
+
+function setSync(on,msg){ const s=$("sync"); s.classList.toggle("on",on); s.querySelector("span").textContent=msg; }
+
+
+/* ---------- send results to Kate ---------- */
+function sendResults(){
+  const now=new Date(); const L=[];
+  let tot=0, totN=0; const body=[];
+  BLOCKS.forEach(b=>{
+    if(b.ex){ let ok=0; const wrong=[], empty=[];
+      b.ex.forEach((ex,i)=>{ const v=String(S.answers[ex.id]||"").trim(); if(!v){ empty.push(i+1); return; }
+        if(isRight(ex,v)) ok++; else wrong.push("   ошибка: "+ex.q.replace("___","…")+" → написала «"+v+"», правильно «"+(ex.show||ex.ans[0])+"»"); });
+      tot+=ok; totN+=b.ex.length;
+      body.push(b.title+": "+ok+" из "+b.ex.length, ...wrong); if(empty.length) body.push("   не заполнено: "+empty.join(", "));
+    }
+    if(b.mc){ let ok=0; const wrong=[], empty=[];
+      b.mc.forEach((m,i)=>{ const c=S.answers[m.id]; if(typeof c!=="number"){ empty.push(i+1); return; }
+        if(c===m.a) ok++; else wrong.push("   ошибка: "+m.q.replace("___","…")+" → выбрала «"+m.o[c]+"», правильно «"+m.o[m.a]+"»"); });
+      tot+=ok; totN+=b.mc.length;
+      body.push("Мини-тест: "+ok+" из "+b.mc.length, ...wrong); if(empty.length) body.push("   без ответа: "+empty.join(", "));
+    }
+  });
+  L.push("Урок 4 · Подготовка к контрольной · Лера · "+now.toLocaleDateString("ru-RU")+" "+now.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}));
+  if(S.startedAt) L.push("Время урока: "+Math.max(1,Math.round((Date.now()-S.startedAt)/60000))+" мин");
+  L.push("Всего верно: "+tot+" из "+totN, "", ...body);
+  const text=L.join("\n"); const ta=$("sendText"); ta.value=text; ta.hidden=false;
+  const msg=$("sendMsg");
+  const fallback=()=>{ ta.focus(); ta.select(); msg.textContent="Текст выделен: скопируй его (Ctrl+C) и отправь Кате"; };
+  try{ navigator.clipboard.writeText(text).then(()=>{ msg.textContent="Скопировано! Вставь в сообщение Кате"; }, fallback); }catch(e){ fallback(); }
+}
+/* ---------- boot ---------- */
+buildTimeline(); buildFrames(); paintWho(); paintInputs(); paintNotes(); tick();
+setInterval(tick,1000);
+
+(async()=>{
+  try{ DB = await (window.claude?.use ? window.claude.use("db") : null); }catch(e){ DB=null; }
+  if(!DB){ setSync(true,"Ответы сохраняются на этом компьютере. В конце нажми «Отправить результаты Кате»"); return; }
+  setSync(true,"Доска общая: изменения видны у обеих");
+  DB.collection("answers").onSnapshot(snap=>{
+    snap.docs.forEach(d=>{ const id=d.id; if(timers[id] && document.activeElement && document.activeElement.id==="in-"+id) return; S.answers[id]=d.data().v; });
+    paintInputs();
+  }, ()=>setSync(false,"Синхронизация прервалась. Обновите страницу."));
+  DB.collection("notes").orderBy("at").onSnapshot(snap=>{
+    S.notes = snap.docs.map(d=>({id:d.id, ...d.data()}));
+    paintNotes();
+  }, ()=>{});
+  DB.doc("lesson/state").onSnapshot(d=>{
+    S.startedAt = d.exists ? (d.data().startedAt||null) : null; tick();
+  }, ()=>{});
+})();
+/* ---------- click-to-translate ---------- */
+const GLOSS = {
+ "a":"артикль: один, какой-то","about":"How about…? — Как насчёт…?","american":"американец, американский","an":"артикль a перед гласным звуком","and":"и",
+ "are":"есть, являются (с we, you, they)","australia":"Австралия","australian":"австралиец, австралийский","bag":"сумка (school bag — школьный рюкзак)","bear":"медведь (teddy bear — плюшевый мишка)",
+ "because":"потому что","bike":"велосипед","blue":"синий","books":"книги","box":"коробка","boy":"мальчик","british":"британец, британский","brother":"брат","buy":"покупать",
+ "can":"могу, можно (Can I have…? — Можно мне…?)","canada":"Канада","canadian":"канадец, канадский","cap":"кепка","car":"машина","cheburashka":"Чебурашка","child":"ребёнок","children":"дети",
+ "collection":"коллекция","computer":"компьютер","count":"считать","doll":"кукла","eighty":"восемьдесят","favourite":"любимый","fifty":"пятьдесят","forty":"сорок (без u!)",
+ "fourty":"ошибка! правильно forty","france":"Франция","french":"француз, французский","friend":"друг","from":"из, от","gloves":"перчатки","go":"поехать, пойти","good":"хороший",
+ "got":"have got — иметь","guitar":"гитара","has":"has got — у него/неё есть","hasn't":"has not — у него/неё нет","have":"have got — у меня есть","haven't":"have not — у меня нет",
+ "he":"он","he's":"he is — он","helmet":"шлем","help":"помогать","his":"его","how":"как (How much? — Сколько стоит?)","i":"я","i'd":"I would — я бы (I'd like — я бы хотела)",
+ "i'm":"I am — я","i've":"I have — у меня есть","idea":"идея","in":"в","is":"есть, является (с he, she, it)","isn't":"is not — не является","it":"это, он, она (о предмете)","it's":"it is — это",
+ "japan":"Япония","japanese":"японец, японский","john":"Джон (имя)","key":"ключ (key ring — брелок)","leaf":"лист","leaves":"листья","like":"нравиться (I'd like — я бы хотела)",
+ "man":"мужчина","men":"мужчины","mickey":"Микки","mine":"мои, мой","mouse":"мышь (Mickey Mouse — Микки Маус)","much":"много (How much is it? — Сколько стоит?)","mum":"мама",
+ "my":"мой, моя","new":"новый","nine":"девять","ninety":"девяносто","no":"нет","numbers":"числа","of":"из (a collection of — коллекция чего-то)","or":"или","our":"наш","over":"over there — вон там",
+ "party":"вечеринка","pen":"ручка","pet":"питомец","pete":"Пит (имя)","please":"пожалуйста","plurals":"множественное число","red":"красный","ride":"кататься, ездить","ring":"кольцо (key ring — брелок)",
+ "rings":"кольца (key rings — брелоки)","russia":"Россия","russian":"русский","say":"сказать","scarf":"шарф","school":"школа","seventy":"семьдесят","she":"она","sister":"сестра","sixty":"шестьдесят",
+ "sure":"конечно","teddy":"teddy bear — плюшевый мишка","ten":"десять","tens":"десятки","that":"тот, та, то (далеко, один)","that's":"that is — это, то","the":"артикль: тот самый, определённый",
+ "there":"там (over there — вон там)","these":"эти (рядом, много)","they":"они","thing":"вещь","thirty":"тридцать","this":"этот, эта, это (рядом, один)","those":"те (далеко, много)","three":"три",
+ "to":"в, к","tom":"Том (имя)","tony's":"Тони (чьи? — Тони)","trainers":"кроссовки","trees":"деревья","twenty":"двадцать","two":"два","uk":"the UK — Великобритания","usa":"the USA — США",
+ "want":"хотеть","watch":"наручные часы","we":"мы","what":"что, какой","what's":"what is — что, какой","wheels":"колёса","where":"где, откуда","window":"окно","yes":"да","you":"ты, вы","your":"твой, ваш"
+};
+function glossFor(raw){
+  const w = raw.toLowerCase().replace(/[’`]/g,"'");
+  if (GLOSS[w]) return {word:raw, tr:GLOSS[w]};
+  if (/'s$/.test(w)) { const base=w.slice(0,-2); return {word:raw, tr:(GLOSS[base]?GLOSS[base]+" → ":"")+"'s показывает «чей»: "+raw+" = принадлежит "+base.charAt(0).toUpperCase()+base.slice(1)}; }
+  return null;
+}
+const TRANS_SEL = ".ex-list li, .prompts .say, .rule, .mc .q";
+function wrapWords(root){
+  root.querySelectorAll(TRANS_SEL).forEach(box=>{
+    const walker=document.createTreeWalker(box, NodeFilter.SHOW_TEXT, {acceptNode:n=>{
+      const p=n.parentElement; if(!p || p.closest(".tok,.fix,.hint,input,button")) return NodeFilter.FILTER_REJECT;
+      return /[A-Za-z]/.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT; }});
+    const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(n=>{
+      const frag=document.createDocumentFragment(); let last=0; const txt=n.nodeValue;
+      txt.replace(/[A-Za-z]+(?:['’][A-Za-z]+)?/g,(m,i)=>{
+        const g=glossFor(m); if(!g || !g.tr) return m;
+        if(i>last) frag.append(txt.slice(last,i));
+        const s=document.createElement("span"); s.className="tok"; s.textContent=m; s.tabIndex=0; s.setAttribute("role","button"); s.setAttribute("aria-label","Перевод: "+m);
+        frag.append(s); last=i+m.length; return m;
+      });
+      if(last===0) return;
+      if(last<txt.length) frag.append(txt.slice(last));
+      n.replaceWith(frag);
+    });
+  });
+}
+const pop=document.createElement("div"); pop.className="trpop"; pop.hidden=true; pop.setAttribute("role","dialog"); document.body.append(pop);
+let popFor=null;
+function showPop(tok){
+  const g=glossFor(tok.textContent); if(!g) return;
+  document.querySelectorAll(".tok.on").forEach(t=>t.classList.remove("on")); tok.classList.add("on"); popFor=tok;
+  pop.textContent=""; const b=document.createElement("b"); b.textContent=g.word; const sp=document.createElement("span"); sp.textContent=g.tr;
+  const x=document.createElement("button"); x.className="trx"; x.setAttribute("aria-label","Закрыть"); x.textContent="×"; x.onclick=hidePop;
+  pop.append(x,b,sp); pop.hidden=false;
+  const r=tok.getBoundingClientRect(); const pw=Math.min(280, window.innerWidth-24);
+  pop.style.width=pw+"px";
+  let left=r.left+window.scrollX+r.width/2-pw/2; left=Math.max(window.scrollX+12, Math.min(left, window.scrollX+window.innerWidth-pw-12));
+  pop.style.left=left+"px"; pop.style.top=(r.bottom+window.scrollY+8)+"px";
+}
+function hidePop(){ pop.hidden=true; if(popFor) popFor.classList.remove("on"); popFor=null; }
+document.addEventListener("click",e=>{ const t=e.target.closest(".tok"); if(t){ if(popFor===t) hidePop(); else showPop(t); e.stopPropagation(); return; } if(!e.target.closest(".trpop")) hidePop(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") hidePop(); const t=e.target.closest&&e.target.closest(".tok"); if(t && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); showPop(t);} });
+window.addEventListener("resize",hidePop);
+wrapWords(document);
+</script>
+
+</body>
+</html>
